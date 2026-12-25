@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% set heading = "클래스 수정" if class_id else "새 클래스 등록" %}
+{% block title %}{{ heading }} · 손끝 공방{% endblock %}
+
+{% macro field(name, label, hint="", mode="text") %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <input id="{{ name }}" name="{{ name }}" value="{{ form[name] }}" inputmode="{{ mode }}" autocomplete="off"
+         {% if name in errors %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+  {% if name in errors %}<p class="error" id="{{ name }}-error">{{ errors[name] }}</p>
+  {% elif hint %}<p class="hint">{{ hint }}</p>{% endif %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<h1>{{ heading }}</h1>
+{% if errors %}<p class="notice bad" role="alert">저장하지 않았습니다. 표시된 {{ errors|length }}곳을 고쳐 주세요.</p>{% endif %}
+<form class="sheet" method="post" action="{{ '/classes/%d/edit' % class_id if class_id else '/classes/new' }}">
+  {{ field("title", "제목", "예: 물레로 만드는 머그컵") }}
+  {{ field("teacher", "강사 이름") }}
+  <div class="pair">
+    {{ field("price", "가격(원)", "무료면 0", "numeric") }}
+    {{ field("capacity", "정원(명)", "1부터 100까지", "numeric") }}
+  </div>
+  <div class="field">
+    <label for="description">소개 (선택)</label>
+    <textarea id="description" name="description" rows="6"
+              {% if "description" in errors %}aria-invalid="true" aria-describedby="description-error"{% endif %}>{{ form.description }}</textarea>
+    {% if "description" in errors %}<p class="error" id="description-error">{{ errors.description }}</p>{% endif %}
+  </div>
+  <div class="actions">
+    <button class="button">저장</button>
+    <a class="back" href="{{ '/classes/%d' % class_id if class_id else '/classes' }}">취소</a>
+    {% if class_id %}<a class="back" href="/classes">목록으로</a>{% endif %}
+  </div>
+</form>
+{% endblock %}

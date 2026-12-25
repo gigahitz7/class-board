@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · 손끝 공방{% endblock %}
+{% block content %}
+<article class="sheet">
+  <h1>{{ item.title }}</h1>
+  <dl>
+    <div><dt>강사</dt><dd>{{ item.teacher }}</dd></div>
+    <div><dt>가격</dt><dd>{{ "{:,}".format(item.price) }}원</dd></div>
+    <div><dt>정원</dt><dd>{{ item.capacity }}명</dd></div>
+    <div><dt>등록</dt><dd>{{ item.created_at.strftime("%Y-%m-%d %H:%M") }}</dd></div>
+    <div><dt>번호</dt><dd>{{ item.id }}</dd></div>
+  </dl>
+  <p class="description">{{ item.description or "소개가 없습니다." }}</p>
+</article>
+<div class="actions">
+  <a class="button" href="/classes/{{ item.id }}/edit">수정</a>
+  <details class="confirm">
+    <summary class="button plain">삭제</summary>
+    <form method="post" action="/classes/{{ item.id }}/delete">
+      <span>되돌릴 수 없습니다. 삭제할까요?</span>
+      <button class="button danger">삭제하기</button>
+    </form>
+  </details>
+  <a class="back" href="/classes">목록으로</a>
+</div>
+{% endblock %}
