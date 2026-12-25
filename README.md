@@ -92,6 +92,26 @@ sequenceDiagram
 - **세션을 `Depends(get_db)`로 받는 이유:** 요청마다 새 세션을 열고, 중간에 오류가 나도 `finally`에서 닫습니다.
 - **ORM이 저장하는 방식:** 새 객체는 `add` 후 `commit`하면 INSERT가 됩니다. 수정은 조회한 객체의 값만 바꾸고 `commit`하면, SQLAlchemy가 바뀐 칸을 찾아 UPDATE를 보냅니다.
 
+## 폼에 적은 값이 DB에 닿기까지
+
+`가격`에 `55,000`을 적고 저장을 누른 경우입니다.
+
+| 순서 | 위치 | 값의 모습 |
+|---|---|---|
+| 1 | 브라우저의 `<form method="post">` | `price=55%2C000` (요청 본문의 글자) |
+| 2 | `routers/classes.py`의 `read_form` — `Form()` 파라미터 | `"55,000"` (문자열) |
+| 3 | `services/class_service.py`의 `_validate` → `schemas`의 `ClassInput` | 쉼표를 빼고 범위를 검사해 `55000` (정수) |
+| 4 | `StudioClass(**값)` | ORM 객체의 `price` 속성 |
+| 5 | `repositories/class_repository.py`의 `add` → `commit` | `INSERT INTO classes …` |
+
+3번에서 규칙에 어긋나면 `InvalidClass`가 나고, 라우터가 2번의 글자를 그대로 폼에 다시 채워 이유와 함께 보여 줍니다. DB에는 닿지 않습니다.
+
+## 한 파일에 쓰지 않은 이유
+
+라우터 함수 안에서 검사하고 SQL까지 실행하면 코드는 더 짧습니다. 대신 등록과 수정에 같은 검사를 두 번 적게 되고, 규칙 하나를 시험하려 해도 웹 서버를 띄워야 합니다. 나눠 두면 규칙은 `services/`와 `schemas/`에 한 번만 있고 두 화면이 함께 씁니다. 파일이 늘고 단순한 조회도 세 단계를 거치는 것은 이 구조의 대가입니다.
+
+`test_layers_do_not_skip`이 라우터에 SQLAlchemy가, 서비스에 FastAPI가 섞이지 않았는지 검사합니다.
+
 ## 보너스
 
 - **검색:** `GET /classes?q=`와 `LIKE`. 검색어의 `%`, `_`는 글자 그대로 찾습니다.
